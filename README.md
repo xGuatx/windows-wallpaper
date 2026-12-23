@@ -50,7 +50,7 @@ The script supports different wallpaper styles:
 | Tiled | 1 | Image tiled across screen |
 | Stretched | 2 | Image stretched to fit |
 
-To change the style, modify the `style` variable in the script.
+To change the style, pass it as second argument: `set_wallpaper(path, style='0')`.
 
 ## Supported Formats
 
@@ -72,6 +72,9 @@ def set_wallpaper(image_path, style='2'):
         image_path: Full path to the image file
         style: '0' = centered, '1' = tiled, '2' = stretched
     """
+    tile = '1' if style == '1' else '0'
+    if style == '1':
+        style = '0'  # Windows: tiled = WallpaperStyle 0 + TileWallpaper 1
     key = win32api.RegOpenKeyEx(
         win32con.HKEY_CURRENT_USER,
         "Control Panel\\Desktop",
@@ -79,7 +82,7 @@ def set_wallpaper(image_path, style='2'):
         win32con.KEY_SET_VALUE
     )
     win32api.RegSetValueEx(key, "WallpaperStyle", 0, win32con.REG_SZ, style)
-    win32api.RegSetValueEx(key, "TileWallpaper", 0, win32con.REG_SZ, '0')
+    win32api.RegSetValueEx(key, "TileWallpaper", 0, win32con.REG_SZ, tile)
     win32gui.SystemParametersInfo(win32con.SPI_SETDESKWALLPAPER, image_path, 1 + 2)
 
 # Usage
